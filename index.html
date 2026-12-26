@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy holidays, Mike</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; min-height: 100svh; overflow: hidden; position: relative;
+    background: linear-gradient(#0b1a33, #1d3a5f 70%, #35597d);
+    color: #fdf8ec; font-family: Georgia, serif; text-align: center;
+  }
+  main { padding: 16vh 24px 0; position: relative; z-index: 2; }
+  h1 { font-size: clamp(2.2rem, 9vw, 4.5rem); font-weight: 400; line-height: 1.1; }
+  p { margin-top: 18px; font-size: clamp(1.1rem, 4.5vw, 1.5rem); color: #ffd98a; }
+  .scene { position: absolute; left: 0; bottom: 0; width: 100%; height: 45vh; display: block; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .bulb { animation: glow 2.4s ease-in-out infinite alternate; }
+  .bulb:nth-of-type(even) { animation-delay: -1.2s; }
+  @keyframes glow { from { opacity: .45; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .bulb { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Happy holidays, Mike</h1>
+  <p>The GitHub connection works.</p>
+</main>
+<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M-400 235 Q-100 185 200 225 T800 215 V300 H-400Z" fill="#c9d9e8"/>
+  <rect x="192" y="232" width="16" height="28" fill="#5b3b26"/>
+  <path d="M200 60 L236 125 H164Z M200 95 L252 180 H148Z M200 140 L268 238 H132Z" fill="#1f5b41"/>
+  <circle cx="200" cy="58" r="7" fill="#ffd98a"/>
+  <g>
+    <circle class="bulb" cx="190" cy="112" r="4" fill="#ff6b5e"/>
+    <circle class="bulb" cx="212" cy="118" r="4" fill="#ffd98a"/>
+    <circle class="bulb" cx="176" cy="164" r="4" fill="#8fd3ff"/>
+    <circle class="bulb" cx="203" cy="156" r="4" fill="#ff6b5e"/>
+    <circle class="bulb" cx="228" cy="168" r="4" fill="#ffd98a"/>
+    <circle class="bulb" cx="160" cy="222" r="4" fill="#ffd98a"/>
+    <circle class="bulb" cx="188" cy="208" r="4" fill="#8fd3ff"/>
+    <circle class="bulb" cx="217" cy="214" r="4" fill="#ff6b5e"/>
+    <circle class="bulb" cx="243" cy="224" r="4" fill="#8fd3ff"/>
+  </g>
+  <path d="M-400 262 Q0 225 220 255 T800 250 V300 H-400Z" fill="#f4f8fc"/>
+</svg>
+<canvas aria-hidden="true"></canvas>
+<script>
+  const c = document.querySelector('canvas'), x = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flakes = Array.from({ length: 90 }, () => ({
+    x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2, s: 0.04 + Math.random() * 0.06
+  }));
+  let last = 0;
+  function draw(t) {
+    const dt = Math.min((t - last) / 1000, 0.1); last = t;
+    x.clearRect(0, 0, c.width, c.height);
+    x.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flakes) {
+      if (!still) f.y = (f.y + f.s * dt) % 1;
+      const px = f.x * c.width + Math.sin(f.y * 9 + f.r * 5) * 12;
+      x.beginPath(); x.arc(px, f.y * c.height, f.r, 0, 7); x.fill();
+    }
+    if (!still) requestAnimationFrame(draw);
+  }
+  function size() { c.width = innerWidth; c.height = innerHeight; if (still) draw(0); }
+  addEventListener('resize', size); size();
+  if (!still) requestAnimationFrame(draw);
+</script>
+</body>
+</html>
